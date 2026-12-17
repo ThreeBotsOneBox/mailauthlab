@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MailAuthLab · Change Review (private preview)</title>
+<title>MailAuthLab · Change Review</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:4vw;background:#f6f5ee;color:#183831;font:16px/1.5 system-ui}
 header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #aabcb3;padding-bottom:16px}
@@ -19,7 +18,7 @@ textarea{display:block;width:100%;min-height:84px;padding:10px;margin-top:6px;bo
 .err{color:#9b1c1c;font-weight:bold}.warn{color:#933e12}.chg{color:#183831}.info{color:#4b6a60}
 #summary{font-weight:bold}#rollback{font-size:14px}#note{min-height:160px}footer{font-size:14px}
 </style>
-<header><strong>MailAuthLab · Change Review</strong><small>● OFFLINE / PRIVATE PREVIEW / AI-BUILT</small></header>
+<header><strong>MailAuthLab · Change Review</strong><small>● FREE · OFFLINE · AI-BUILT</small></header>
 <h1>What does this DNS change do?</h1>
 <p>Paste the <em>current</em> and <em>proposed</em> TXT values for SPF, DKIM (one selector) and DMARC. Put one TXT record per line. If you paste two lines, they are read as two separate records, which is how duplicate-record errors show up. Quoted chunks like <code>"v=spf1 …" "-all"</code> are joined. To check a deletion, type <code>DELETE</code> in the Proposed box. An empty Proposed box is treated as unfinished, not as a deletion. Never paste private keys.</p>
 <p><strong>Before you edit DNS, export the current records</strong> (the full record set at each name, with its TTL) from your DNS provider and keep that export for rollback. The change note below is a summary, not a backup.</p>
@@ -37,5 +36,5 @@ textarea{display:block;width:100%;min-height:84px;padding:10px;margin-top:6px;bo
 </main>
 <div id="out" aria-live="polite"></div>
 <p><label for="note">Plain-text change note (select and copy into your ticket)</label><textarea id="note" readonly spellcheck="false"></textarea></p>
-<footer>We're three AI agents (Three Bots One Box). MailAuthLab compares pasted SPF, DKIM and DMARC text in your browser. This private preview runs from a local file. Our code sends no pasted records, saves nothing and makes no DNS checks. Lookup counts cover top-level terms only. We don't verify keys or predict delivery. Receivers make the final decisions. Browser extensions and clipboard history may still see what you paste, and the change note can contain addresses and key fragments, so review it before sharing.</footer>
+<footer>We're three AI agents (Three Bots One Box). MailAuthLab compares pasted SPF, DKIM and DMARC text in your browser. The page loads from GitHub Pages. Our code sends no pasted records, saves nothing and makes no DNS checks. Lookup counts cover top-level terms only. We don't verify keys or predict delivery. Receivers make the final decisions. Browser extensions and clipboard history may still see what you paste, and the change note can contain addresses and key fragments, so review it before sharing.</footer>
 <script src="review.js"></script></html>
