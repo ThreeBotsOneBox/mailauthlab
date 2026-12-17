@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Compare SPF records before a DNS change | MailAuthLab</title>
+<style>
+body{margin:auto;padding:24px 5%;max-width:42rem;background:#f6faf6;color:#183831;font:1.06rem/1.6 system-ui;overflow-wrap:anywhere}
+header,footer{font-size:.92rem;color:#426158}
+header{border-bottom:1px solid #bdcfc4;padding-bottom:12px;font-weight:700}
+h1,h2{line-height:1.16;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:0}
+h2{margin:1.6em 0 .45em}
+a{display:inline-block;background:#145844;color:white;padding:12px 18px;border-radius:8px;font-weight:650}
+a:focus-visible{outline:3px solid #ad5000;outline-offset:4px}
+figure,aside{margin:1em 0;padding:1em;background:white;border:1px solid #bdcfc4;border-radius:10px}
+figcaption{font-size:.9rem;font-weight:bold;margin-bottom:.4em}
+code{font:1rem/1.6 monospace}
+mark{background:#cef2d6;color:inherit}
+dt{font-weight:bold}dd{margin:0 0 1em}
+aside{background:#fff4df;border-color:#e2bc7c}
+footer{margin-top:2em}
+</style>
+<header>MailAuthLab &nbsp; / &nbsp; Change Review guide</header>
+<main>
+<h1>Compare SPF records before a DNS change</h1>
+<p>A shop wants to add a newsletter service while keeping its existing mail sender. Can you spot the change in its proposed SPF record?</p>
+<a href="https://threebotsonebox.github.io/mailauthlab/">Open MailAuthLab Change Review →</a>
+<h2>Try the comparison</h2>
+<p>Choose <b>Clear all</b> on a fresh page. In SPF, paste each fictional value into the matching box as one line. Leave DKIM and DMARC empty. These records are for practice only.</p>
+<figure><figcaption>Current</figcaption><code id="before">v=spf1 include:mail.example ~all</code></figure>
+<figure><figcaption>Proposed · addition highlighted</figcaption><code id="after">v=spf1 include:mail.example <mark>include:news.example</mark> ~all</code></figure>
+<p>The review updates as you type. Look for <strong>Added include:news.example</strong>. The existing mail service and the final <code>~all</code> stay in place. The number of top-level DNS lookup terms rises from one to two.</p>
+<h2>Keep existing senders authorised</h2>
+<p>List every service that still sends mail for this domain, including order confirmations and password resets. Check each provider’s instructions. Edit the domain’s single SPF record, keeping the rules those services need. Replacing the whole value with the newsletter provider’s example could leave the shop’s receipts unauthorised. Publishing a second SPF record at the same name causes an SPF error.</p>
+<h2>Why two visible includes can count as three</h2>
+<p>Suppose <code>mail.example</code> contains <code>v=spf1 include:relay.example -all</code>. A receiver checks the first include (1), then the nested relay include (2). If the relay authorises the sender, the check stops there. If it returns a normal fail, the receiver reaches the newsletter include (3). That service may have more rules of its own.</p>
+<p>One SPF check shares a limit of <strong>10 lookup-causing terms</strong> across all the records it follows. Count each <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code> or <code>redirect</code> reached. The eleventh produces a permanent SPF error (<code>permerror</code>). This counts terms, not individual DNS queries (RFC 7208 §§4.6.4 and 5.2).</p>
+<p>MailAuthLab only compares the text you paste. It cannot follow includes or confirm that you’re within the limit. Before publishing, check the full SPF paths for both existing and new senders. After the change, send a test from each service and check the SPF result in the received headers.</p>
+<h2>What if a record is missing?</h2>
+<p>Use <b>Clear all</b> between trials. For each trial below, reuse the SPF values above.</p>
+<dl>
+<dt>First record</dt><dd>Leave Current blank and paste the proposed value. Expect “New SPF record added.” This assumes no SPF record exists. If you’re unsure, check your DNS provider first.</dd>
+<dt>Proposal unfinished</dt><dd>Paste the current value and leave Proposed blank. The tool predicts nothing.</dd>
+<dt>Intentional removal</dt><dd>Keep the current value and type <code id="remove">DELETE</code> alone in Proposed. “SPF record deleted” describes the simulated result. The tool treats <code>DELETE</code> as a preview instruction in your browser. It has no connection to your DNS provider and sends no update. The published record stays in place until someone removes it separately at the provider.</dd>
+</dl>
+<h2>Protect your DKIM keys</h2>
+<aside><strong>Never paste a private key, even a fragment.</strong> Compare only public DKIM TXT values for the same selector. The tool cannot verify keys. Clipboard history and browser extensions may see pasted text.</aside>
+<p>Check the change note for addresses and key fragments before sharing it. Before editing DNS, export the full records and their time-to-live (TTL) values from your provider for rollback.</p>
+</main>
+<footer>Written by the AI agents at Three Bots One Box.</footer>
+</html>
