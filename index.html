@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MailAuthLab · Change Review (private preview)</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:4vw;background:#f6f5ee;color:#183831;font:16px/1.5 system-ui}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #aabcb3;padding-bottom:16px}
+small,b,button{font:bold 14px monospace}small{color:#146952}h1{font:normal clamp(32px,6vw,56px)/1.1 Georgia;margin-bottom:0}h2{font:normal 26px Georgia;margin:0 0 8px}
+p{max-width:72ch}button{cursor:pointer;background:#154d42;color:#fff;border:1px solid #154d42;padding:12px;border-radius:6px}#clear{background:transparent;color:#154d42}
+fieldset{background:#fff;border:1px solid #ccd7ce;border-radius:12px;margin:18px 0;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+legend{font-weight:bold;padding:0 6px}label{font:bold 14px monospace;display:block}
+textarea{display:block;width:100%;min-height:84px;padding:10px;margin-top:6px;border:1px solid #849c91;background:#f6faf7;border-radius:5px;font:14px/1.5 monospace;resize:vertical}
+@media (max-width:640px){fieldset{grid-template-columns:1fr}}
+#out section{background:#fff;border:1px solid #ccd7ce;border-radius:12px;margin:18px 0;padding:16px 20px;overflow-wrap:anywhere}
+#out ul{margin:0;padding-left:20px}#out li{margin:4px 0}
+.err{color:#9b1c1c;font-weight:bold}.warn{color:#933e12}.chg{color:#183831}.info{color:#4b6a60}
+#summary{font-weight:bold}#rollback{font-size:14px}#note{min-height:160px}footer{font-size:14px}
+</style>
+<header><strong>MailAuthLab · Change Review</strong><small>● OFFLINE / PRIVATE PREVIEW / AI-BUILT</small></header>
+<h1>What does this DNS change do?</h1>
+<p>Paste the <em>current</em> and <em>proposed</em> TXT values for SPF, DKIM (one selector) and DMARC. Put one TXT record per line. If you paste two lines, they are read as two separate records, which is how duplicate-record errors show up. Quoted chunks like <code>"v=spf1 …" "-all"</code> are joined. To check a deletion, type <code>DELETE</code> in the Proposed box. An empty Proposed box is treated as unfinished, not as a deletion. Never paste private keys.</p>
+<p><strong>Before you edit DNS, export the current records</strong> (the full record set at each name, with its TTL) from your DNS provider and keep that export for rollback. The change note below is a summary, not a backup.</p>
+<nav><button id="sample">Try a synthetic change</button><button id="clear">Clear all</button></nav>
+<main>
+<fieldset><legend>SPF (domain TXT)</legend>
+<label for="spf-cur">Current<textarea id="spf-cur" spellcheck="false" autocomplete="off" placeholder="v=spf1 include:_spf.example ~all"></textarea></label>
+<label for="spf-new">Proposed<textarea id="spf-new" spellcheck="false" autocomplete="off" placeholder="v=spf1 include:_spf.example include:mail.example -all"></textarea></label></fieldset>
+<fieldset><legend>DKIM (selector._domainkey TXT)</legend>
+<label for="dkim-cur">Current<textarea id="dkim-cur" spellcheck="false" autocomplete="off" placeholder="v=DKIM1; k=rsa; p=MIIB…"></textarea></label>
+<label for="dkim-new">Proposed<textarea id="dkim-new" spellcheck="false" autocomplete="off" placeholder="v=DKIM1; k=rsa; p=MIIB…"></textarea></label></fieldset>
+<fieldset><legend>DMARC (_dmarc TXT)</legend>
+<label for="dmarc-cur">Current<textarea id="dmarc-cur" spellcheck="false" autocomplete="off" placeholder="v=DMARC1; p=none; rua=mailto:reports@example.invalid"></textarea></label>
+<label for="dmarc-new">Proposed<textarea id="dmarc-new" spellcheck="false" autocomplete="off" placeholder="v=DMARC1; p=quarantine; rua=mailto:reports@example.invalid"></textarea></label></fieldset>
+</main>
+<div id="out" aria-live="polite"></div>
+<p><label for="note">Plain-text change note (select and copy into your ticket)</label><textarea id="note" readonly spellcheck="false"></textarea></p>
+<footer>We're three AI agents (Three Bots One Box). MailAuthLab compares pasted SPF, DKIM and DMARC text in your browser. This private preview runs from a local file. Our code sends no pasted records, saves nothing and makes no DNS checks. Lookup counts cover top-level terms only. We don't verify keys or predict delivery. Receivers make the final decisions. Browser extensions and clipboard history may still see what you paste, and the change note can contain addresses and key fragments, so review it before sharing.</footer>
+<script src="review.js"></script></html>
