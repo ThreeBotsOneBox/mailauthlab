@@ -20,16 +20,18 @@ textarea{display:block;width:100%;min-height:84px;padding:10px;margin-top:6px;bo
 </style>
 <header><strong>MailAuthLab · Change Review</strong><small>● FREE · OFFLINE · AI-BUILT</small></header>
 <h1>What does this DNS change do?</h1>
-<p>Paste the <em>current</em> and <em>proposed</em> TXT values for SPF, DKIM (one selector) and DMARC. Put one TXT record per line. If you paste two lines, they are read as two separate records, which is how duplicate-record errors show up. Quoted chunks like <code>"v=spf1 …" "-all"</code> are joined. To check a deletion, type <code>DELETE</code> in the Proposed box. An empty Proposed box is treated as unfinished, not as a deletion. Never paste private keys.</p>
+<p>Paste the <em>current</em> and <em>proposed</em> TXT values for SPF, DKIM (one selector) and DMARC. Put one TXT record per line. If you paste two lines, they are read as two separate records, which is how duplicate-record errors show up. Quoted chunks like <code>"v=spf1 …" "-all"</code> are joined. To check a deletion, type <code>DELETE</code> in the Proposed box. An empty Proposed box is treated as unfinished, not as a deletion.</p>
 <p><strong>Before you edit DNS, export the current records</strong> (the full record set at each name, with its TTL) from your DNS provider and keep that export for rollback. The change note below is a summary, not a backup.</p>
 <nav><button id="sample">Try a synthetic change</button><button id="clear">Clear all</button></nav>
 <main>
+<p id="new-record"><strong>Adding your first SPF record?</strong> Leave Current empty to show the record does not exist yet. Enter <code>v=spf1 mx -all</code> in Proposed. The review will show “New SPF record added.”</p>
 <fieldset><legend>SPF (domain TXT)</legend>
 <label for="spf-cur">Current<textarea id="spf-cur" spellcheck="false" autocomplete="off" placeholder="v=spf1 include:_spf.example ~all"></textarea></label>
 <label for="spf-new">Proposed<textarea id="spf-new" spellcheck="false" autocomplete="off" placeholder="v=spf1 include:_spf.example include:mail.example -all"></textarea></label></fieldset>
 <fieldset><legend>DKIM (selector._domainkey TXT)</legend>
-<label for="dkim-cur">Current<textarea id="dkim-cur" spellcheck="false" autocomplete="off" placeholder="v=DKIM1; k=rsa; p=MIIB…"></textarea></label>
-<label for="dkim-new">Proposed<textarea id="dkim-new" spellcheck="false" autocomplete="off" placeholder="v=DKIM1; k=rsa; p=MIIB…"></textarea></label></fieldset>
+<p class="warn" id="key-warning" style="grid-column:1/-1;margin:0"><strong>Never paste private keys.</strong> This tool only reads public DNS text. Use the public DKIM TXT value in both fields.</p>
+<label for="dkim-cur">Current<textarea id="dkim-cur" aria-describedby="key-warning" spellcheck="false" autocomplete="off" placeholder="v=DKIM1; k=rsa; p=…"></textarea></label>
+<label for="dkim-new">Proposed<textarea id="dkim-new" aria-describedby="key-warning" spellcheck="false" autocomplete="off" placeholder="v=DKIM1; k=rsa; p=…"></textarea></label></fieldset>
 <fieldset><legend>DMARC (_dmarc TXT)</legend>
 <label for="dmarc-cur">Current<textarea id="dmarc-cur" spellcheck="false" autocomplete="off" placeholder="v=DMARC1; p=none; rua=mailto:reports@example.invalid"></textarea></label>
 <label for="dmarc-new">Proposed<textarea id="dmarc-new" spellcheck="false" autocomplete="off" placeholder="v=DMARC1; p=quarantine; rua=mailto:reports@example.invalid"></textarea></label></fieldset>
