@@ -55,12 +55,18 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <ol>
 <li>Look up your domain’s SPF record, for example with <code>dig TXT example.com +short</code> or <code>nslookup -type=TXT example.com</code>.</li>
 <li>If the answer is split into several quoted strings, join them with nothing added in between (RFC 7208 §3.3).</li>
-<li>Count the <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code> and <code>exists</code> terms. Count <code>redirect=</code> too, but only if the record has no <code>all</code>.</li>
-<li>Repeat these steps for each included domain and for a counted redirect target, and add their terms. Keep going until no includes or redirects are left. If a name comes round a second time, stop: the record loops and needs fixing anyway.</li>
+<li>Count the <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code> and <code>exists</code> terms that come before <code>all</code>. Skip any terms after <code>all</code>, because a check never gets past it (RFC 7208 §5.1). Count <code>redirect=</code> too, but only if the record has no <code>all</code>.</li>
+<li>Repeat these steps for each included domain and for a counted redirect target, and add their terms. Keep going until no includes or redirects are left. Count a shared target again if another branch reaches it. If you return to a domain still on the current chain, stop tracing that branch and check for a loop.</li>
 </ol>
 <figure><figcaption>Over the limit with no include at all (fictional)</figcaption><code>v=spf1 redirect=mail.example</code><br>where <code>mail.example</code> has <code>v=spf1 a:h1.mail.example a:h2.mail.example</code> … <code>a:h10.mail.example -all</code></figure>
 <p>The redirect is one term and the ten <code>a</code> terms at its target make 11, so a check that has to go through all of them ends in <code>permerror</code> (RFC 7208 §§4.6.4 and 6.1).</p>
-<p>This gives the worst case. A real check stops at the first term that matches or at the first error, so it may evaluate fewer terms.</p>
+<h3>A name seen twice is not always a loop</h3>
+<p>Two branches can include the same record. That is not a loop, and each branch counts it again.</p>
+<figure data-trace="shared" data-ip="192.0.2.1" data-result="fail" data-terms="4" data-loop="no"><figcaption>Shared target in two branches, no loop (fictional)</figcaption><code>example.com</code> has <code>v=spf1 include:a.example include:b.example -all</code><br><code>a.example</code> has <code>v=spf1 include:shared.example -all</code><br><code>b.example</code> has <code>v=spf1 include:shared.example -all</code><br><code>shared.example</code> has <code>v=spf1 ip4:192.0.2.2 -all</code></figure>
+<p>Check mail from 192.0.2.1. <code>shared.example</code> returns fail, so the include in <code>a.example</code> does not match and <code>a.example</code> returns fail. The check goes on to <code>b.example</code>, which evaluates <code>shared.example</code> again on its own branch. That makes four include terms, no loop, and a final result of fail (RFC 7208 §§5.2 and 4.6.4).</p>
+<figure data-trace="loop" data-ip="192.0.2.1" data-result="permerror" data-loop="yes"><figcaption>A real loop (fictional)</figcaption><code>a.example</code> has <code>v=spf1 include:b.example -all</code><br><code>b.example</code> has <code>v=spf1 include:a.example -all</code></figure>
+<p>Here <code>a.example</code> comes back while it is still on the current chain (<code>a.example</code> → <code>b.example</code> → <code>a.example</code>). That is a real loop. A receiver keeps following it until the eleventh term and returns <code>permerror</code>. Remove one of the two includes.</p>
+<p>Your count is an upper bound. A real check stops at the first term that matches or at the first error, so it may evaluate fewer terms.</p>
 <p>Includes can change at any time when a provider updates its record, so a count is only true on the day you take it.</p>
 
 <h2>Ways to get back under 10</h2>
