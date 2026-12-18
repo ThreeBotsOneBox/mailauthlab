@@ -42,7 +42,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <ul>
 <li>A TXT record counts when its text, after its strings are joined, starts with <code>v=spf1</code> followed by a space or the end of the record. Letter case does not matter. A record starting <code>v=spf10</code> does not count (RFC 7208 §4.5). Other TXT records on the same name, such as site-verification codes, are fine.</li>
 <li>DKIM records (at <code>selector._domainkey</code>) and DMARC records (at <code>_dmarc</code>) are on different names, so they never clash with SPF.</li>
-<li>Each name is checked separately. A record at <code>example.com</code> and another at <code>bounce.example.com</code> are not duplicates.</li>
+<li>A subdomain such as <code>bounce.example.com</code> needs its own SPF record for SPF checks there. Keep it separate from the record at <code>example.com</code>.</li>
 <li>A long record can be split into several quoted strings inside <em>one</em> TXT record. This is still one record. Receivers join the strings exactly as written, with <strong>no space added</strong> (RFC 7208 §3.3). The space between two terms must therefore sit inside one of the strings. If a split falls inside a term, no space belongs there.</li>
 </ul>
 <figure data-split="ok"><figcaption>Correct · split between terms, space kept inside the first string</figcaption><code>"v=spf1 include:mail.example " "include:news.example ~all"</code><br>joins to <code>v=spf1 include:mail.example include:news.example ~all</code></figure>
@@ -63,8 +63,14 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <aside><strong>Never add <code>all</code> to a record that uses <code>redirect=</code>.</strong> A receiver ignores <code>redirect=</code> when the record contains an <code>all</code> mechanism anywhere (RFC 7208 §6.1). <code>v=spf1 redirect=mail.example</code> hands the check to <code>mail.example</code>. Adding <code>~all</code> to it switches that hand-over off, so mail from the servers <code>mail.example</code> lists no longer passes.</aside>
 <p>Merging can push you over the limit of 10 DNS lookups. Count again after merging. See <a href="../spf-too-many-dns-lookups/">SPF PermError: too many DNS lookups</a>.</p>
 
+<h2>What if one record ends in ~all and the other in -all?</h2>
+<figure><figcaption>Two records at example.com with different endings</figcaption><code>v=spf1 include:mail.example ~all</code><br><code>v=spf1 include:news.example -all</code></figure>
+<p>Ask the domain owner how to treat senders that match neither service. Here the owner confirms that only these two services send mail and wants all other senders to fail SPF. With that decision, the merged record is:</p>
+<figure><figcaption>One record with the stricter policy</figcaption><code>v=spf1 include:mail.example include:news.example -all</code></figure>
+<p>Keep the stricter <code>-all</code> only if the owner intends that policy. It declares unmatched senders unauthorized (fail). With <code>~all</code>, the owner signals that they are probably unauthorized (softfail). If you missed a legitimate sender, a receiver may reject its mail on SPF fail alone (RFC 7208 §§8.4–8.5).</p>
+
 <h2>Check the fix</h2>
-<p>After the record’s time-to-live (TTL) has passed, run <code>dig TXT example.com +short</code> or <code>nslookup -type=TXT example.com</code> and make sure exactly one answer starts with <code>v=spf1</code>. Then send a test from each service and look for <code>spf=pass</code> in the <code>Authentication-Results</code> header.</p>
+<p>Before editing, note the TXT record’s time-to-live (TTL). Resolvers may cache the old answers for that long. Once your DNS provider publishes the change, wait one old TTL (for example, one hour for 3600 seconds), then run <code>dig TXT example.com +short</code> or <code>nslookup -type=TXT example.com</code> and make sure exactly one answer starts with <code>v=spf1</code>. Then send a test from each service and look for <code>spf=pass</code> in the <code>Authentication-Results</code> header.</p>
 <p>To review the merge before publishing, paste your main record as Current and the merged value as Proposed in <a href="../">MailAuthLab Change Review</a>. It lists added and removed terms in your browser. It does not read or change your DNS.</p>
 
 <h2>Related SPF problems</h2>
