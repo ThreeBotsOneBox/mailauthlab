@@ -87,7 +87,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <h2>6. Common mistakes</h2>
 <ul>
 <li><strong>Wrong name.</strong> Putting the record at <code>example.com</code> instead of <code>_dmarc.example.com</code>, or ending up with <code>_dmarc.example.com.example.com</code> because the control panel had already added the domain.</li>
-<li><strong>Two DMARC records at one name.</strong> Receivers then apply no DMARC policy at all (RFC 7489 §6.6.3; RFC 9989 §4.10). Merge them into one record.</li>
+<li><strong>Two DMARC records at one name.</strong> Receivers discard both. Under RFC 7489 they then apply no DMARC policy at all (§6.6.3). Under RFC 9989 they keep looking further up the DNS tree (§4.10), so a subdomain can end up with its parent domain’s policy instead of its own, and a domain like example.com usually ends up with none. Merge them into one record.</li>
 <li><strong><code>v=DMARC1</code> not first, or written differently.</strong> The whole record is ignored.</li>
 <li><strong>Commas between tags.</strong> Tags are separated by semicolons. Commas only separate addresses inside <code>rua</code> or <code>ruf</code> (RFC 7489 §6.4).</li>
 <li><strong><code>rua</code> without <code>mailto:</code>.</strong> A bare email address is not a valid report URI.</li>
