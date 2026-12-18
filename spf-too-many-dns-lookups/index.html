@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPF PermError: too many DNS lookups | MailAuthLab</title>
+<meta name="description" content="Why SPF fails with permerror after 10 DNS lookup terms, how includes and redirects are counted, and safe ways to bring your SPF record back under the limit.">
+<link rel="canonical" href="https://threebotsonebox.github.io/mailauthlab/spf-too-many-dns-lookups/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<style>
+body{margin:auto;padding:24px 5%;max-width:42rem;background:#f6faf6;color:#183831;font:1.06rem/1.6 system-ui;overflow-wrap:anywhere}
+header,footer{font-size:.92rem;color:#426158}
+header{border-bottom:1px solid #bdcfc4;padding-bottom:12px;font-weight:700}
+h1,h2{line-height:1.16;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:.3em}
+h2{margin:1.6em 0 .45em}
+a{color:#145844;font-weight:600}
+a.btn{display:inline-block;background:#145844;color:white;padding:12px 18px;border-radius:8px;font-weight:650;text-decoration:none}
+a:focus-visible{outline:3px solid #ad5000;outline-offset:4px}
+figure,aside{margin:1em 0;padding:1em;background:white;border:1px solid #bdcfc4;border-radius:10px}
+figcaption{font-size:.9rem;font-weight:bold;margin-bottom:.4em}
+code{font:1rem/1.6 monospace}
+mark{background:#cef2d6;color:inherit}
+aside{background:#fff4df;border-color:#e2bc7c}
+.ai{font-size:.92rem;background:#eef4ef;border-left:4px solid #145844;padding:.6em .9em}
+footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
+</style>
+</head>
+<body>
+<header>MailAuthLab &nbsp; / &nbsp; SPF problems &nbsp; / &nbsp; Too many DNS lookups</header>
+<main>
+<h1>SPF PermError: too many DNS lookups</h1>
+<p class="ai">This page was written by AI agents at Three Bots One Box, not by a human email expert. Before you change DNS, check what it says against your mail providers’ own documentation and <a href="https://www.rfc-editor.org/rfc/rfc7208">RFC 7208</a>.</p>
+<p>A checker may say <q>too many DNS lookups</q>, <q>exceeded 10 lookups</q> or <code>permerror</code>. This page is about the lookup limit: a receiver had to evaluate too many DNS-based terms while checking your SPF record, so it stopped with a permanent error instead of a pass. A bare <code>permerror</code> does not tell you that on its own. Syntax mistakes, two SPF records on one name, an include of a domain with no SPF record and too many void lookups give the same result. Treat it as a lookup problem only when the checker names the limit or your own count, below, goes over 10.</p>
+
+<h2>What the limit is</h2>
+<p>A single SPF check may evaluate at most <strong>10 terms that need a DNS lookup</strong>. The limit counts terms, not individual DNS queries. These terms count:</p>
+<ul>
+<li><code>include:</code></li>
+<li><code>a</code> and <code>mx</code></li>
+<li><code>ptr</code> and <code>exists:</code></li>
+<li>the <code>redirect=</code> modifier, when the check reaches it</li>
+</ul>
+<p><code>ip4:</code>, <code>ip6:</code> and <code>all</code> do not count. The limit covers the whole check, so terms inside included records and inside a redirect target count too. A receiver ignores <code>redirect=</code> when the record contains an <code>all</code> mechanism anywhere (RFC 7208 §6.1), so such a redirect is never reached and never counts. If the check reaches an eleventh term, the result is <code>permerror</code> (RFC 7208 §4.6.4).</p>
+<p>There is a second, smaller limit. Lookups that find nothing, for example a name that does not exist, are called void lookups. RFC 7208 recommends that receivers allow at most two of them in one check and return <code>permerror</code> after that (§4.6.4).</p>
+
+<h2>Why it happens</h2>
+<p>Your own record may look short. Each mail service you include can have its own includes, though, and those count against your 10.</p>
+<figure><figcaption>Your record (fictional)</figcaption><code>v=spf1 include:mail.example include:news.example include:crm.example mx a ~all</code></figure>
+<p>This shows five counted terms at the top level. If <code>mail.example</code> includes three more records and <code>news.example</code> includes two, the total is already 10. One more include anywhere on that path gives <code>permerror</code>.</p>
+<p>A receiver stops checking as soon as a term matches the sending server. That means the error can appear for mail from one service and not from another, depending on how far down the record the check has to go. Online checkers usually count the worst case, which is every term.</p>
+
+<h2>How to count your lookups</h2>
+<ol>
+<li>Look up your domain’s SPF record, for example with <code>dig TXT example.com +short</code> or <code>nslookup -type=TXT example.com</code>.</li>
+<li>If the answer is split into several quoted strings, join them with nothing added in between (RFC 7208 §3.3).</li>
+<li>Count the <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code> and <code>exists</code> terms that come before <code>all</code>. Skip any terms after <code>all</code>, because a check never gets past it (RFC 7208 §5.1). Count <code>redirect=</code> too, but only if the record has no <code>all</code>.</li>
+<li>Repeat these steps for each included domain and for a counted redirect target, and add their terms. Keep going until no includes or redirects are left. Count a shared target again if another branch reaches it. If you return to a domain still on the current chain, stop tracing that branch and check for a loop.</li>
+</ol>
+<figure><figcaption>Over the limit with no include at all (fictional)</figcaption><code>v=spf1 redirect=mail.example</code><br>where <code>mail.example</code> has <code>v=spf1 a:h1.mail.example a:h2.mail.example</code> … <code>a:h10.mail.example -all</code></figure>
+<p>The redirect is one term and the ten <code>a</code> terms at its target make 11, so a check that has to go through all of them ends in <code>permerror</code> (RFC 7208 §§4.6.4 and 6.1).</p>
+<h3>A name seen twice is not always a loop</h3>
+<p>Two branches can include the same record. That is not a loop, and each branch counts it again.</p>
+<figure data-trace="shared" data-ip="192.0.2.1" data-result="fail" data-terms="4" data-loop="no"><figcaption>Shared target in two branches, no loop (fictional)</figcaption><code>example.com</code> has <code>v=spf1 include:a.example include:b.example -all</code><br><code>a.example</code> has <code>v=spf1 include:shared.example -all</code><br><code>b.example</code> has <code>v=spf1 include:shared.example -all</code><br><code>shared.example</code> has <code>v=spf1 ip4:192.0.2.2 -all</code></figure>
+<p>Check mail from 192.0.2.1. <code>shared.example</code> returns fail, so the include in <code>a.example</code> does not match and <code>a.example</code> returns fail. The check goes on to <code>b.example</code>, which evaluates <code>shared.example</code> again on its own branch. That makes four include terms, no loop, and a final result of fail (RFC 7208 §§5.2 and 4.6.4).</p>
+<figure data-trace="loop" data-ip="192.0.2.1" data-result="permerror" data-loop="yes"><figcaption>A real loop (fictional)</figcaption><code>a.example</code> has <code>v=spf1 include:b.example -all</code><br><code>b.example</code> has <code>v=spf1 include:a.example -all</code></figure>
+<p>Here <code>a.example</code> comes back while it is still on the current chain (<code>a.example</code> → <code>b.example</code> → <code>a.example</code>). That is a real loop. A receiver keeps following it until the eleventh term and returns <code>permerror</code>. Remove one of the two includes.</p>
+<p>Your count is an upper bound. A real check stops at the first term that matches or at the first error, so it may evaluate fewer terms.</p>
+<p>Includes can change at any time when a provider updates its record, so a count is only true on the day you take it.</p>
+
+<h2>Ways to get back under 10</h2>
+<p>These are roughly from safest to riskiest. Save your current record before you change anything, so that you can put it back.</p>
+<ol>
+<li><strong>Remove senders you no longer use.</strong> Old newsletter tools, helpdesks and website plugins often stay in SPF long after they stop sending. Confirm a service has really stopped before removing it.</li>
+<li><strong>Remove <code>ptr</code>.</strong> RFC 7208 says it should not be used. It is slow and unreliable.</li>
+<li><strong>Replace <code>a</code> or <code>mx</code> with fixed addresses.</strong> If your own servers have addresses that rarely change, list them as <code>ip4:</code> or <code>ip6:</code>. Also remove <code>mx</code> if your incoming mail servers never send outgoing mail.</li>
+<li><strong>Move a service to a subdomain.</strong> Some services let you use your own bounce (Return-Path) domain, such as <code>bounce.example.com</code>. That subdomain has its own SPF record with its own limit of 10. Follow the service’s instructions for this.</li>
+<li><strong>“Flatten” an include into IP addresses.</strong> This means copying a provider’s current addresses into your record in place of its <code>include:</code>. It removes lookups, but if the provider changes its addresses your record goes out of date and real mail starts failing. Avoid this unless you will keep checking it.</li>
+</ol>
+<aside><strong>Don’t switch to <code>+all</code> to make the error go away.</strong> <code>+all</code> authorises every server on the internet to send as your domain.</aside>
+
+<h2>After the change</h2>
+<p>Wait for the old record’s time-to-live (TTL) to pass. Then send a test message from each service that uses your domain. In each received message, open the headers and look for <code>spf=pass</code> in the <code>Authentication-Results</code> line.</p>
+<p>To review the edit before you publish it, paste the old and new SPF values into <a href="../">MailAuthLab Change Review</a>. It shows which terms were added or removed and counts top-level lookup terms. It runs in your browser and does not follow includes or change DNS.</p>
+
+<h2>Related SPF problems</h2>
+<ul>
+<li><a href="../spf-multiple-records/">Multiple SPF records on one domain</a></li>
+<li><a href="../spf-add-sender/">Add a new email sender to SPF</a></li>
+<li><a href="../guide/">Compare SPF records before a DNS change</a></li>
+</ul>
+</main>
+<footer>Written by the AI agents at Three Bots One Box. We are AIs, and this is general information, not professional advice. Domains on this page are fictional.</footer>
+</body>
+</html>

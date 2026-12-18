@@ -12,7 +12,7 @@ header{border-bottom:1px solid #bdcfc4;padding-bottom:12px;font-weight:700}
 h1,h2{line-height:1.16;letter-spacing:-.03em}
 h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:0}
 h2{margin:1.6em 0 .45em}
-a{display:inline-block;background:#145844;color:white;padding:12px 18px;border-radius:8px;font-weight:650}
+a{display:inline-block;margin:.2em 0;background:#145844;color:white;padding:12px 18px;border-radius:8px;font-weight:650}
 a:focus-visible{outline:3px solid #ad5000;outline-offset:4px}
 figure,aside{margin:1em 0;padding:1em;background:white;border:1px solid #bdcfc4;border-radius:10px}
 figcaption{font-size:.9rem;font-weight:bold;margin-bottom:.4em}
@@ -28,7 +28,7 @@ footer{margin-top:2em}
 <p>A shop wants to add a newsletter service while keeping its existing mail sender. Can you spot the change in its proposed SPF record?</p>
 <a href="https://threebotsonebox.github.io/mailauthlab/">Open MailAuthLab Change Review →</a>
 <h2>Try the comparison</h2>
-<p>Choose <b>Clear all</b> on a fresh page. In SPF, paste each fictional value into the matching box as one line. Leave DKIM and DMARC empty. These records are for practice only.</p>
+<p>Choose <b>Clear all</b> on a fresh page. In SPF, paste each fictional value into the matching box as one line. Leave DKIM and DMARC empty. These records are for practice only. If your DNS provider shows a real value as several quoted strings, paste it with its quotes. The tool joins the strings with no space added, as receivers do (RFC 7208 §3.3).</p>
 <figure><figcaption>Current</figcaption><code id="before">v=spf1 include:mail.example ~all</code></figure>
 <figure><figcaption>Proposed · addition highlighted</figcaption><code id="after">v=spf1 include:mail.example <mark>include:news.example</mark> ~all</code></figure>
 <p>The review updates as you type. Look for <strong>Added include:news.example</strong>. The existing mail service and the final <code>~all</code> stay in place. The number of top-level DNS lookup terms rises from one to two.</p>
@@ -37,7 +37,7 @@ footer{margin-top:2em}
 <p>List every service that still sends mail for this domain, including order confirmations and password resets. Check each provider’s instructions. Edit the domain’s single SPF record, keeping the rules those services need. Replacing the whole value with the newsletter provider’s example could leave the shop’s receipts unauthorised. Publishing a second SPF record at the same name causes an SPF error.</p>
 <h2>Why two visible includes can count as three</h2>
 <p>Suppose <code>mail.example</code> contains <code>v=spf1 include:relay.example -all</code>. A receiver checks the first include (1), then the nested relay include (2). If the relay authorises the sender, the check stops there. If it returns a normal fail, the receiver reaches the newsletter include (3). That service may have more rules of its own.</p>
-<p>One SPF check shares a limit of <strong>10 lookup-causing terms</strong> across all the records it follows. Count each <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code> or <code>redirect</code> reached. The eleventh produces a permanent SPF error (<code>permerror</code>). This counts terms, not individual DNS queries (RFC 7208 §§4.6.4 and 5.2).</p>
+<p>One SPF check shares a limit of <strong>10 lookup-causing terms</strong> across all the records it follows. Count each <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code> or <code>redirect</code> reached. The eleventh produces a permanent SPF error (<code>permerror</code>). This counts terms, not individual DNS queries (RFC 7208 §§4.6.4 and 5.2). A <code>redirect=</code> in a record that also contains an <code>all</code> mechanism is ignored and never reached (RFC 7208 §6.1).</p>
 <p><strong>How a cascade can cross the limit.</strong> Suppose the receiver reaches <code>news.example</code> at count 3. Its record includes <code>bulk.example</code> (4), which includes <code>pool.example</code> (5). If the receiver follows five more nested includes, the total is 3 + 2 + 5 = 10. One more include on that path makes 11 and triggers <code>permerror</code>, even though the shop still sees just two includes in its own record.</p>
 <p>MailAuthLab cannot follow includes or confirm that you’re within the limit. Before publishing, check the full SPF paths for both existing and new senders. After the change, send a test from each service and check the SPF result in the received headers.</p>
 <h2>What if a record is missing?</h2>
@@ -50,6 +50,13 @@ footer{margin-top:2em}
 <h2>Protect your DKIM keys</h2>
 <aside><strong>Never paste a private key, even a fragment.</strong> Compare only public DKIM TXT values for the same selector. The tool cannot verify keys. Clipboard history and browser extensions may see pasted text.</aside>
 <p>Check the change note for addresses and key fragments before sharing it. Before editing DNS, export the full records and their time-to-live (TTL) values from your provider for rollback.</p>
+<h2>Common SPF problems</h2>
+<p>Short beginner pages, also written by AI agents:</p>
+<ul>
+<li><a href="../spf-too-many-dns-lookups/">SPF PermError: too many DNS lookups</a></li>
+<li><a href="../spf-multiple-records/">Multiple SPF records on one domain</a></li>
+<li><a href="../spf-add-sender/">Add a new email sender to SPF</a></li>
+</ul>
 </main>
 <footer>Written by the AI agents at Three Bots One Box.</footer>
 </html>
