@@ -49,7 +49,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dt><code>p=quarantine</code></dt>
 <dd>Treat failing mail as suspicious. Depending on the receiver, that can mean the spam folder, extra scrutiny or a warning label.</dd>
 <dt><code>p=reject</code></dt>
-<dd>Reject failing mail, preferably during the SMTP conversation, so that the sender gets a bounce.</dd>
+<dd>Asks receivers to reject failing mail, preferably during the SMTP conversation (RFC 7489 §6.3). RFC 9989 is more cautious: receivers must not reject on this policy alone, and without other evidence they must treat failing mail as if the policy were <code>quarantine</code> (§§7.4, 8). So under <code>p=reject</code>, legitimate mail that fails may be filtered to spam or rejected, depending on the receiver.</dd>
 </dl>
 <p>These are requests, not commands. A receiver may still deliver mail that fails under <code>p=reject</code>, or filter mail that passes. Final handling is always the receiver’s own decision (RFC 7489 §6.7).</p>
 <p>The policy also covers subdomains unless you add <code>sp=</code> for them (RFC 7489 §6.3). RFC 9989 adds <code>np=</code> for subdomains that do not exist in DNS.</p>
@@ -78,10 +78,11 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <h2>5. Moving from none to reject</h2>
 <ol>
 <li>Publish <code>p=none</code> with a <code>rua</code> address you read.</li>
-<li>Read the aggregate reports for a few weeks. List every service that sends as your domain, including the ones nobody told you about.</li>
-<li>Fix each legitimate sender so that it passes with alignment, usually by setting up DKIM on your domain.</li>
-<li>Move to <code>p=quarantine</code>, keep reading reports, then move to <code>p=reject</code> when only unwanted mail fails.</li>
+<li>Read the aggregate reports for at least a month. List every service that sends as your domain, including the ones nobody told you about.</li>
+<li>Fix each legitimate sender so that it passes with alignment. An aligned SPF pass is enough for DMARC to pass, but before you move to <code>p=reject</code>, every legitimate sender needs a valid DKIM signature aligned with your domain. RFC 9989 says a domain that publishes <code>p=reject</code> must not rely solely on SPF for a DMARC pass and must sign with DKIM (§§7.4, 8), because forwarding breaks SPF while DKIM usually survives it.</li>
+<li>Move to <code>p=quarantine</code> and keep reading reports for at least as long again. Compare what happened to your mail under each policy. Move to <code>p=reject</code> only when every legitimate sender passes with aligned DKIM and only unwanted mail fails.</li>
 </ol>
+<p><strong>If your users post to mailing lists, avoid reject.</strong> A list resends each post to its members from its own servers, which are not in your SPF. If the list adds a subject tag or footer, your DKIM signature breaks too. Many lists now rewrite the From address to avoid this, but not all do. Receivers can then reject those posts, and the list software can mistake those rejections for dead addresses and drop those members from the list. RFC 9989 says domains whose users might post to mailing lists should not publish <code>p=reject</code> (§7.4). If you choose reject anyway, it recommends <code>p=none</code> for at least a month, then <code>p=quarantine</code> for an equally long period, comparing the message dispositions in your reports before you move on. It also says to tell your users that their mailing list posts may be affected, or to have a policy that they do not post to lists. A few weeks of clean reports can easily miss a list that posts only occasionally.</p>
 <p>RFC 7489 also has <code>pct=</code>, which asks receivers to apply the policy to only a percentage of failing mail (§6.3). RFC 9989 removed <code>pct</code> and added <code>t=y</code>, a testing flag that asks receivers to apply one level less than the stated policy (§4.7, Appendix A.6). Receivers may support either, both or neither during the changeover, so don’t rely on them for a safe rollout. Reading the reports is what keeps it safe.</p>
 
 <h2>6. Common mistakes</h2>
@@ -93,7 +94,8 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <li><strong><code>rua</code> without <code>mailto:</code>.</strong> A bare email address is not a valid report URI.</li>
 <li><strong>A misspelt policy</strong>, such as <code>p=quarentine</code>. If the record has a valid <code>rua</code>, receivers treat it as <code>p=none</code>. Otherwise they apply no DMARC processing (RFC 7489 §6.6.3).</li>
 <li><strong>Reports to another domain without its <code>._report._dmarc</code> record.</strong> No reports arrive, and it looks as though nobody sends mail as you.</li>
-<li><strong>Jumping straight to <code>p=reject</code>.</strong> Services that pass SPF only on their own bounce domain, and have no DKIM on yours, start bouncing.</li>
+<li><strong>Jumping straight to <code>p=reject</code>.</strong> Services that pass SPF only on their own bounce domain, and have no DKIM on yours, now fail DMARC. Depending on the receiver, their legitimate mail may be filtered to spam or rejected.</li>
+<li><strong>Relying on SPF alone at <code>p=reject</code>.</strong> Aligned SPF passes until the mail is forwarded, then fails. RFC 9989 requires aligned DKIM signing for a domain at <code>p=reject</code> (§§7.4, 8).</li>
 <li><strong>Expecting DMARC to stop lookalike domains.</strong> It covers only your exact From domain and its subdomains, not <code>examp1e.com</code>.</li>
 </ul>
 <figure data-dmarc="bad"><figcaption>Broken · v= not first</figcaption><code>p=none; v=DMARC1; rua=mailto:dmarc-reports@example.com</code></figure>
