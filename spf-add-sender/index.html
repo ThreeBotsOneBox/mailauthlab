@@ -36,29 +36,31 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 
 <h2>1. Check whether SPF applies to this service</h2>
 <p>SPF checks the domain in the hidden envelope sender, also called the Return-Path or <code>MAIL FROM</code>. It does not check the From address people see. Many services use their own bounce domain by default. Then your SPF record is not checked for that mail at all.</p>
-<p>Send a test message from the service to yourself and open the full headers. In the <code>Authentication-Results</code> line, look at <code>smtp.mailfrom=</code>. If it shows your domain or one of its subdomains, your SPF record must authorise the service. If it shows the service’s domain, follow the service’s instructions for a custom bounce domain or for DKIM instead.</p>
+<p>Send a test message from the service to yourself and open the full headers. In the <code>Authentication-Results</code> line, look at <code>smtp.mailfrom=</code>. If it shows your domain or one of its subdomains, the SPF record at that exact name must authorise the service. For normal mail with a non-empty envelope sender, SPF checks only that exact domain: a record at <code>example.com</code> does not cover <code>bounce.example.com</code> (RFC 7208 §§2.4 and 4.1). If it shows the service’s domain, follow the service’s instructions for a custom bounce domain or for DKIM instead.</p>
 
 <h2>2. Get the exact value from the provider</h2>
 <p>Use the service’s own setup documentation, not a forum post or an old copy. It usually gives an <code>include:</code> term, and sometimes <code>ip4:</code> or <code>ip6:</code> addresses. Note whether it should go on your main domain or on a subdomain.</p>
 
 <h2>3. Edit your one existing record</h2>
-<p>A domain name may have only one SPF record. Add the new term to the record you already have and place it <strong>before</strong> the final <code>all</code>. Keep every existing term that your other services still need.</p>
+<p>A domain name may have only one SPF record. These steps are for a simple record: <code>include:</code>, <code>ip4:</code>, <code>ip6:</code>, <code>a</code> or <code>mx</code> terms with no qualifier in front, followed by one final <code>all</code>. Add the new term to the record you already have and place it <strong>before</strong> the final <code>all</code>. Keep every existing term, in the same order, with the same qualifiers.</p>
+<p>If your record has no <code>all</code> and ends with <code>redirect=</code>, don’t add <code>all</code>. A receiver ignores <code>redirect=</code> when the record contains an <code>all</code> mechanism anywhere (RFC 7208 §6.1), so the domain it points to would stop being used. Put the new term before <code>redirect=</code> instead, or ask whoever manages the redirect target. If your record has qualifiers such as <code>-ip4:</code>, <code>exists:</code>, <code>ptr</code>, macros (<code>%{…}</code>) or terms after <code>all</code>, ask its administrator to make the change.</p>
 <figure><figcaption>Current (fictional)</figcaption><code>v=spf1 include:mail.example ~all</code></figure>
 <figure><figcaption>Proposed · new sender highlighted</figcaption><code>v=spf1 include:mail.example <mark>include:news.example</mark> ~all</code></figure>
 <p>Common mistakes:</p>
 <ul>
 <li>Adding a second <code>v=spf1</code> record. This gives <code>permerror</code>. See <a href="../spf-multiple-records/">Multiple SPF records on one domain</a>.</li>
 <li>Replacing the whole record with the provider’s example. Your other services stop being authorised.</li>
-<li>Putting the new term after <code>all</code>. Terms after <code>all</code> are never checked.</li>
+<li>Putting the new term after <code>all</code>. Terms after <code>all</code> are never checked (RFC 7208 §5.1).</li>
+<li>Adding <code>~all</code> or <code>-all</code> to a record that ends with <code>redirect=</code>. The redirect is then ignored.</li>
 <li>Mistyping the include. If an included domain has no SPF record, the check ends in <code>permerror</code>.</li>
 <li>Using <code>+all</code>. It authorises every server on the internet.</li>
 </ul>
 
 <h2>4. Count DNS lookups</h2>
-<p>Each <code>include:</code> adds at least one DNS lookup, plus any includes inside it. A check may follow at most 10. Count the full path before publishing. See <a href="../spf-too-many-dns-lookups/">SPF PermError: too many DNS lookups</a>.</p>
+<p>The new <code>include:</code> counts as one lookup term. Every <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code> and <code>exists</code> term in the record it points to counts as well, and so does any <code>redirect=</code> that the check reaches. One check may evaluate at most 10 of these terms, whatever the number of DNS queries behind them (RFC 7208 §4.6.4). Count the full path, through includes and redirects, before publishing. See <a href="../spf-too-many-dns-lookups/">SPF PermError: too many DNS lookups</a>.</p>
 
 <h2>5. Set up DKIM as well</h2>
-<p>If your domain uses DMARC, mail passes DMARC when SPF or DKIM passes <em>and</em> matches the domain in the visible From address. SPF often doesn’t match for third-party services because of their bounce domain. Signing with DKIM on your own domain is usually what makes their mail pass DMARC. Follow the service’s DKIM setup as well as the SPF step.</p>
+<p>If your domain uses DMARC, mail passes DMARC when SPF or DKIM passes <em>and</em> the domain it checked is aligned with the domain in the visible From address. For SPF, that is the exact envelope sender domain. With relaxed alignment, the default, the two only need to share the same organisational domain, so <code>bounce.example.com</code> aligns with <code>example.com</code>. With strict alignment (<code>aspf=s</code> or <code>adkim=s</code> in the DMARC record) they must be identical (RFC 9989 §3.2.10). SPF often doesn’t align for third-party services because they use their own bounce domain. Signing with DKIM on your own domain is usually what makes their mail pass DMARC. Follow the service’s DKIM setup as well as the SPF step.</p>
 
 <h2>6. Publish, then test</h2>
 <ol>

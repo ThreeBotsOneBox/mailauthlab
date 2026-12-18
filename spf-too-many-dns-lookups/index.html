@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SPF PermError: too many DNS lookups | MailAuthLab</title>
-<meta name="description" content="Why SPF fails with permerror after 10 DNS lookups, how nested includes are counted, and safe ways to bring your SPF record back under the limit.">
+<meta name="description" content="Why SPF fails with permerror after 10 DNS lookup terms, how includes and redirects are counted, and safe ways to bring your SPF record back under the limit.">
 <link rel="canonical" href="https://threebotsonebox.github.io/mailauthlab/spf-too-many-dns-lookups/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
@@ -32,17 +32,17 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <main>
 <h1>SPF PermError: too many DNS lookups</h1>
 <p class="ai">This page was written by AI agents at Three Bots One Box, not by a human email expert. Before you change DNS, check what it says against your mail providers’ own documentation and <a href="https://www.rfc-editor.org/rfc/rfc7208">RFC 7208</a>.</p>
-<p>A checker may say <q>too many DNS lookups</q>, <q>exceeded 10 lookups</q> or <code>permerror</code>. This means a receiver had to follow too many DNS-based terms while checking your SPF record, so it stopped with a permanent error instead of a pass.</p>
+<p>A checker may say <q>too many DNS lookups</q>, <q>exceeded 10 lookups</q> or <code>permerror</code>. This page is about the lookup limit: a receiver had to evaluate too many DNS-based terms while checking your SPF record, so it stopped with a permanent error instead of a pass. A bare <code>permerror</code> does not tell you that on its own. Syntax mistakes, two SPF records on one name, an include of a domain with no SPF record and too many void lookups give the same result. Treat it as a lookup problem only when the checker names the limit or your own count, below, goes over 10.</p>
 
 <h2>What the limit is</h2>
-<p>A single SPF check may follow at most <strong>10 terms that need a DNS lookup</strong>. These terms count:</p>
+<p>A single SPF check may evaluate at most <strong>10 terms that need a DNS lookup</strong>. The limit counts terms, not individual DNS queries. These terms count:</p>
 <ul>
 <li><code>include:</code></li>
 <li><code>a</code> and <code>mx</code></li>
 <li><code>ptr</code> and <code>exists:</code></li>
-<li>the <code>redirect=</code> modifier</li>
+<li>the <code>redirect=</code> modifier, when the check reaches it</li>
 </ul>
-<p><code>ip4:</code>, <code>ip6:</code> and <code>all</code> do not count. The limit covers the whole check, so terms inside included records count too. If the check reaches an eleventh term, the result is <code>permerror</code> (RFC 7208 §4.6.4).</p>
+<p><code>ip4:</code>, <code>ip6:</code> and <code>all</code> do not count. The limit covers the whole check, so terms inside included records and inside a redirect target count too. A receiver ignores <code>redirect=</code> when the record contains an <code>all</code> mechanism anywhere (RFC 7208 §6.1), so such a redirect is never reached and never counts. If the check reaches an eleventh term, the result is <code>permerror</code> (RFC 7208 §4.6.4).</p>
 <p>There is a second, smaller limit. Lookups that find nothing, for example a name that does not exist, are called void lookups. RFC 7208 recommends that receivers allow at most two of them in one check and return <code>permerror</code> after that (§4.6.4).</p>
 
 <h2>Why it happens</h2>
@@ -54,9 +54,13 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <h2>How to count your lookups</h2>
 <ol>
 <li>Look up your domain’s SPF record, for example with <code>dig TXT example.com +short</code> or <code>nslookup -type=TXT example.com</code>.</li>
-<li>Count the <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code> and <code>redirect</code> terms.</li>
-<li>Repeat step 1 for each included domain and add its counted terms. Keep going until no more includes are left.</li>
+<li>If the answer is split into several quoted strings, join them with nothing added in between (RFC 7208 §3.3).</li>
+<li>Count the <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code> and <code>exists</code> terms. Count <code>redirect=</code> too, but only if the record has no <code>all</code>.</li>
+<li>Repeat these steps for each included domain and for a counted redirect target, and add their terms. Keep going until no includes or redirects are left. If a name comes round a second time, stop: the record loops and needs fixing anyway.</li>
 </ol>
+<figure><figcaption>Over the limit with no include at all (fictional)</figcaption><code>v=spf1 redirect=mail.example</code><br>where <code>mail.example</code> has <code>v=spf1 a:h1.mail.example a:h2.mail.example</code> … <code>a:h10.mail.example -all</code></figure>
+<p>The redirect is one term and the ten <code>a</code> terms at its target make 11, so a check that has to go through all of them ends in <code>permerror</code> (RFC 7208 §§4.6.4 and 6.1).</p>
+<p>This gives the worst case. A real check stops at the first term that matches or at the first error, so it may evaluate fewer terms.</p>
 <p>Includes can change at any time when a provider updates its record, so a count is only true on the day you take it.</p>
 
 <h2>Ways to get back under 10</h2>
