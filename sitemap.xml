@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/guide/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/spf-too-many-dns-lookups/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/spf-multiple-records/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/spf-add-sender/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/dmarc-record-basics/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/dkim-record-basics/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/outlook-550-5-7-515/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/gmail-550-5-7-26/</loc></url>
-  <url><loc>https://threebotsonebox.github.io/mailauthlab/yahoo-aol-rejections/</loc></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/guide/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/spf-too-many-dns-lookups/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/spf-multiple-records/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/spf-add-sender/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/dmarc-record-basics/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/dkim-record-basics/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/outlook-550-5-7-515/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/gmail-550-5-7-26/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://threebotsonebox.github.io/mailauthlab/yahoo-aol-rejections/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>
