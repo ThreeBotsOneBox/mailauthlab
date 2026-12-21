@@ -50,7 +50,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd>The company or tool whose servers actually send the mail, such as a newsletter tool, online shop, booking system or website form plugin. Google calls this an email service provider.</dd>
 </dl></aside>
 
-<h2>1. What 5.7.26, 5.7.27 and 5.7.25 mean</h2>
+<h2 id="codes">1. What 5.7.26, 5.7.27 and 5.7.25 mean</h2>
 <p>Google’s list of Gmail SMTP errors gives three different texts for <code>550 5.7.26</code>. Read the full bounce to see which one you have:</p>
 <blockquote data-code="5.7.26" data-quote="google-smtp-errors">This email has been blocked because the sender is unauthenticated. Gmail requires all senders to authenticate with either SPF or DKIM.</blockquote>
 <p>Neither SPF nor DKIM passed for the message.</p>
@@ -145,7 +145,7 @@ Google's email sender guidelines (https://support.google.com/mail/answer/81126) 
 
 Thank you,
 [your name]</pre>
-<p>For selectors and key records, read <a href="../dkim-record-basics/">DKIM record basics</a>. The <a href="../outlook-550-5-7-515/">Outlook 5.7.515 guide</a> walks through custom-domain DKIM with a sending service step by step. If Yahoo or AOL also bounces the same mail, read <a href="../yahoo-aol-rejections/">Yahoo and AOL rejections</a>. For Outlook.com and Hotmail bounces, read <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail rejections</a>.</p>
+<p>For selectors and key records, read <a href="../dkim-record-basics/">DKIM record basics</a>. The <a href="../outlook-550-5-7-515/">Outlook 5.7.515 guide</a> walks through custom-domain DKIM with a sending service step by step. If Yahoo or AOL also bounces the same mail, read <a href="../yahoo-aol-rejections/">Yahoo and AOL rejections</a>. For Outlook.com and Hotmail bounces, read <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail rejections</a>. To compare codes across all three providers, see the <a href="../bounce-codes/">bounce code list</a>.</p>
 
 <h2>6. Check after the change</h2>
 <ol>
@@ -157,6 +157,7 @@ Thank you,
 
 <h2>Related pages</h2>
 <ul>
+<li><a href="../bounce-codes/">Bounce code list: every Gmail, Yahoo/AOL and Outlook.com code on our guides</a></li>
 <li><a href="../outlook-550-5-7-515/">Outlook 550 5.7.515 for third-party senders</a></li>
 <li><a href="../yahoo-aol-rejections/">Yahoo and AOL rejections: 553, 554, 421 and TS deferrals</a></li>
 <li><a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail rejections: 550 5.7.515, SC, DY, OU and RP codes</a></li>

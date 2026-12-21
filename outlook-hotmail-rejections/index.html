@@ -57,18 +57,18 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd>Microsoft’s threshold is 5,000 messages. Its support article says 5,000 or more messages to Microsoft consumer email services, all using the same From domain. Its blog and Postmaster pages say domains sending more than 5,000 emails per day.</dd>
 </dl></aside>
 
-<h2>1. First, read the code at the start of the bounce</h2>
+<h2 id="read-the-code">1. First, read the code at the start of the bounce</h2>
 <p>Microsoft’s Postmaster Policies page says that after a code between 500 and 599, which it calls a permanent non-delivery response, the sender must not attempt to retransmit that message to that recipient. Codes that start with 4 are temporary (<a href="https://www.rfc-editor.org/rfc/rfc3463">RFC 3463</a> §3.1). Microsoft’s 421 codes are about rate limits (section 2).</p>
 <p>Then look for the rest of the code. Microsoft’s Postmaster Troubleshooting page documents twelve codes. Most are a number followed by a short tag such as <code>SC-001</code>. Find yours in section 2. If your bounce shows a code that isn’t there, read section 3.</p>
 
 <h2>2. The codes Microsoft documents</h2>
 <p>These are all the codes in the “SMTP Error Codes” table on Microsoft’s <a href="https://substrate.office.com/ip-domain-management-snds/Postmaster/Troubleshooting">Postmaster Troubleshooting page</a>. Most of Microsoft’s explanations end with the same advice: <q>If you are not an email/network admin please contact your Email/Internet Service Provider for help.</q> In practice, that means the company that sends your mail (section 6).</p>
 
-<h3>550 5.7.515: your domain doesn’t meet the authentication rules</h3>
+<h3 id="5-7-515">550 5.7.515: your domain doesn’t meet the authentication rules</h3>
 <blockquote data-code="550 5.7.515" data-quote="ms-kb-5.7.515">550 5.7.515 Access denied, sending domain &lt;domain&gt; does not meet the required authentication level.</blockquote>
 <p>Microsoft’s support article says this means the domain in your From address didn’t pass the required email authentication level for senders of large volumes of email to Microsoft consumer email services. Section 4 lists the rules. Microsoft’s blog says adding you to a recipient’s Safe Senders list does not get around it: <q>Safe Sender list won’t be honored.</q> If a newsletter, CRM or shop service sends for you, our <a href="../outlook-550-5-7-515/">Outlook 550 5.7.515 guide</a> goes through the header check and the DKIM fix step by step.</p>
 
-<h3>421 RP-001, RP-002, RP-003: too many messages or connections, for now</h3>
+<h3 id="rp">421 RP-001, RP-002, RP-003: too many messages or connections, for now</h3>
 <dl>
 <dt>421 RP-001</dt>
 <dd>Microsoft says the sending server <q>has exceeded the rate limit allowed</q>.</dd>
@@ -79,7 +79,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 </dl>
 <p>For all three, Microsoft says the reason <q>is related to IP/domain reputation</q>. It does not publish the limits. Its Policies page does say a sender must not open more than 500 simultaneous connections without making prior arrangements.</p>
 
-<h3>550 SC-001 to SC-004: blocked for policy reasons</h3>
+<h3 id="sc">550 SC-001 to SC-004: blocked for policy reasons</h3>
 <dl>
 <dt>550 SC-001</dt>
 <dd><q>Reasons for rejection may be related to content with spam-like characteristics or IP/domain reputation.</q></dd>
@@ -91,7 +91,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd>Microsoft has blocked the IP address <q>because we have received complaints concerning mail coming from that IP address</q>. It recommends enrolling in its free Junk Email Reporting Program (section 7).</dd>
 </dl>
 
-<h3>550 DY-001 and DY-002: the sending computer</h3>
+<h3 id="dy">550 DY-001 and DY-002: the sending computer</h3>
 <dl>
 <dt>550 DY-001</dt>
 <dd>The mail came from a dynamic IP address (the kind home broadband connections use). Microsoft says: <q>We generally do not accept email from dynamic IP's</q>. Microsoft points to Spamhaus, which keeps lists of dynamic and residential IP addresses. This usually means mail was sent straight from a home or office computer instead of through a mail service.</dd>
@@ -99,7 +99,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd><q>The likely cause is a compromised or virus infected server/personal computer.</q></dd>
 </dl>
 
-<h3>550 OU-001 and OU-002</h3>
+<h3 id="ou">550 OU-001 and OU-002</h3>
 <dl>
 <dt>550 OU-001</dt>
 <dd>Microsoft gives no reason, only “policy reasons”, and sends you to <a href="https://www.spamhaus.org">Spamhaus</a> <q>For more information about this block and to request removal</q>. If a service sends for you, the IP address is theirs, so report it to them.</dd>
@@ -107,7 +107,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd>Microsoft gives the same explanation as SC-001: content with spam-like characteristics, or IP/domain reputation.</dd>
 </dl>
 
-<h2>3. Codes Microsoft doesn’t explain for Outlook.com</h2>
+<h2 id="unexplained">3. Codes Microsoft doesn’t explain for Outlook.com</h2>
 <p>People often ask about <code>553</code> errors and <code>554 5.7.1</code>. <strong>Microsoft’s Outlook.com pages that we read (listed at the top) publish no meaning for either.</strong> Neither code is in the Postmaster table, and the support pages don’t mention them. We won’t guess what they mean for Outlook.com.</p>
 <p>What we can say is general, not Microsoft’s: a code starting with 5 is permanent, and a 7 in the middle (as in <code>5.7.1</code>) means a security or policy problem. <a href="https://www.rfc-editor.org/rfc/rfc3463">RFC 3463</a> §3.8 calls the X.7.XXX codes “Security or Policy Status”. So:</p>
 <ol>
@@ -191,7 +191,7 @@ Microsoft's Outlook.com sender requirements (https://support.microsoft.com/en-us
 
 Thank you,
 [your name]</pre>
-<p>For selectors and key records, read <a href="../dkim-record-basics/">DKIM record basics</a>. For DMARC policies, read <a href="../dmarc-record-basics/">DMARC record basics</a>. If Gmail or Yahoo is rejecting the same mail, the <a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 guide</a> and <a href="../yahoo-aol-rejections/">Yahoo and AOL rejections</a> cover their rules, which overlap with Microsoft’s.</p>
+<p>For selectors and key records, read <a href="../dkim-record-basics/">DKIM record basics</a>. For DMARC policies, read <a href="../dmarc-record-basics/">DMARC record basics</a>. If Gmail or Yahoo is rejecting the same mail, the <a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 guide</a> and <a href="../yahoo-aol-rejections/">Yahoo and AOL rejections</a> cover their rules, which overlap with Microsoft’s. To compare codes across all three providers, see the <a href="../bounce-codes/">bounce code list</a>.</p>
 
 <h2>7. Microsoft’s tools and support for senders</h2>
 <p>Microsoft’s <a href="https://substrate.office.com/ip-domain-management-snds/Postmaster/Services">Postmaster Services page</a> lists free tools for whoever runs the sending IP addresses. If a service sends for you, ask them about these:</p>
@@ -213,6 +213,7 @@ Thank you,
 
 <h2>Related pages</h2>
 <ul>
+<li><a href="../bounce-codes/">Bounce code list: every Gmail, Yahoo/AOL and Outlook.com code on our guides</a></li>
 <li><a href="../outlook-550-5-7-515/">Outlook 550 5.7.515 for third-party senders</a></li>
 <li><a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 for unauthenticated mail</a></li>
 <li><a href="../yahoo-aol-rejections/">Yahoo and AOL rejections: 553, 554, 421 and TS deferrals</a></li>

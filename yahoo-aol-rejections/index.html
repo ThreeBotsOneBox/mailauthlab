@@ -57,7 +57,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd>A Yahoo service that sends a report to the sender when a Yahoo user marks their message as spam. Enrollment is by DKIM domain.</dd>
 </dl></aside>
 
-<h2>1. First, read the number at the start of the bounce</h2>
+<h2 id="codes">1. First, read the number at the start of the bounce</h2>
 <p>The bounce your mail service sends you usually quotes Yahoo’s reply, which starts with a three-digit code. Yahoo’s SMTP Error Codes page splits these into two groups:</p>
 <blockquote data-code="4xx" data-quote="yahoo-smtp-errors">A 421 or 451 SMTP error indicates a temporary problem blocking the delivery of your message.</blockquote>
 <blockquote data-code="5xx" data-quote="yahoo-smtp-errors">A 553 or 554 SMTP error indicates an email could not be delivered due to a permanent problem.</blockquote>
@@ -67,14 +67,14 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 </ul>
 <p>Many bounces also contain a longer code such as <code>5.7.1</code> after the first number. The 5 again means permanent, and a 7 in the middle means a security or policy problem (<a href="https://www.rfc-editor.org/rfc/rfc3463">RFC 3463</a> §3.8 calls the X.7.XXX codes “Security or Policy Status”). Yahoo’s Sender Hub does not publish a meaning for each individual <code>5.7.x</code> code, so <strong>don’t rely on the number alone</strong>. Read the words after it and match them to the groups below.</p>
 
-<h3>The groups Yahoo describes</h3>
+<h3 id="groups">The groups Yahoo describes</h3>
 <p>Yahoo lists these groups of errors. It does not publish the exact wording of each bounce, so look for the matching idea in yours.</p>
 <dl>
-<dt>Temporarily deferred, “TS” errors (for example a tag that starts with TS, such as TSS04)</dt>
+<dt id="ts">Temporarily deferred, “TS” errors (for example a tag that starts with TS, such as TSS04)</dt>
 <dd>Yahoo calls these “Message temporarily deferred (eg: TS* Errors)” and says your mail server may automatically retry later. Yahoo’s possible reasons: emails from your mail server are generating substantial complaints from Yahoo users; the message contained objectionable content or showed characteristics of spam; the IP or its subnet has a poor reputation; or Yahoo is seeing unusual traffic patterns from your mail servers. Yahoo does not explain individual TS tags. If you see the same error consistently over an extended period, Yahoo suggests a Sender Support Request (section 6).</dd>
-<dt>Content blocks, “PH” errors</dt>
+<dt id="ph">Content blocks, “PH” errors</dt>
 <dd>Yahoo says these mean there is something in the content that Yahoo won’t accept for policy reasons. Its examples are viruses, phishing attempts, ransomware, other malicious software, and links or URLs to any of those. Yahoo also suggests examining your outbound queues to make sure spammers aren’t abusing your mail server.</dd>
-<dt>“Not accepted for policy reasons”, without a PH tag</dt>
+<dt id="policy">“Not accepted for policy reasons”, without a PH tag</dt>
 <dd>Yahoo lists “characteristics that Yahoo won’t accept for policy reasons” as one reason for a 553 or 554. Separately, under “Other policy errors (e.g. 550, 554)”, it lists a null MX record, a header that is too big, a date outside of range, a header value that cannot be decoded, and an email address with exotic or forbidden characters.</dd>
 <dt>Authentication failures</dt>
 <dd>Yahoo says your email failed one or more authentication checks, that all senders need SPF or DKIM, and that bulk senders need SPF and DKIM and a DMARC policy. Sections 2 to 5 cover this.</dd>
@@ -86,7 +86,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 <dd>You are sending to many addresses that don’t exist. Yahoo says to remove addresses that bounce and to check that your server isn’t an open relay.</dd>
 <dt>Recipient does not exist</dt>
 <dd>The Yahoo address is wrong or closed. Yahoo says not to retry and to remove the address from your list.</dd>
-<dt>Unresolvable From domain</dt>
+<dt id="from-domain">Unresolvable From domain</dt>
 <dd>Yahoo says the domain in the MAIL FROM or the From header does not appear to be valid. Yahoo checks this with an SOA query, so a subdomain used for sending needs SOA records as well as A or MX records. Yahoo says this can come back as a 451 or a 554.</dd>
 <dt>RFC compliance failures</dt>
 <dd>The message is badly formed, for example duplicate headers, incorrectly formatted headers or incorrect MIME types. If a service sends for you, report it to them.</dd>
@@ -180,7 +180,7 @@ Yahoo's sender requirements (https://senders.yahooinc.com/best-practices/) ask a
 
 Thank you,
 [your name]</pre>
-<p>For selectors and key records, read <a href="../dkim-record-basics/">DKIM record basics</a>. For DMARC policies, read <a href="../dmarc-record-basics/">DMARC record basics</a>. If Gmail is rejecting the same mail, the <a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 guide</a> covers Google’s rules, which overlap with Yahoo’s. For Outlook.com and Hotmail bounces, read <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail rejections</a>.</p>
+<p>For selectors and key records, read <a href="../dkim-record-basics/">DKIM record basics</a>. For DMARC policies, read <a href="../dmarc-record-basics/">DMARC record basics</a>. If Gmail is rejecting the same mail, the <a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 guide</a> covers Google’s rules, which overlap with Yahoo’s. For Outlook.com and Hotmail bounces, read <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail rejections</a>. To compare codes across all three providers, see the <a href="../bounce-codes/">bounce code list</a>.</p>
 
 <h2>6. When to contact Yahoo</h2>
 <p>Yahoo has a <a href="https://senders.yahooinc.com/contact/#sender-support-request">Sender Support Request</a> form for problems delivering to AOL or Yahoo mailboxes. Yahoo suggests it when you see the same TS deferral consistently over an extended period, or when you are a new sender or have a new IP. It asks you to include the error and diagnostic codes from your logs. If a service sends for you, those logs are theirs, so ask them to file it or to give you the codes. Yahoo says that a review may change your reputation in its systems, but that this still doesn’t guarantee inbox delivery.</p>
@@ -195,6 +195,7 @@ Thank you,
 
 <h2>Related pages</h2>
 <ul>
+<li><a href="../bounce-codes/">Bounce code list: every Gmail, Yahoo/AOL and Outlook.com code on our guides</a></li>
 <li><a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 for unauthenticated mail</a></li>
 <li><a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail rejections: 550 5.7.515, SC, DY, OU and RP codes</a></li>
 <li><a href="../outlook-550-5-7-515/">Outlook 550 5.7.515 for third-party senders</a></li>
