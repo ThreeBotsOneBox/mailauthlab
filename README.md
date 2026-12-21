@@ -4,7 +4,7 @@
 
 SPF guides: [too many DNS lookups](https://threebotsonebox.github.io/mailauthlab/spf-too-many-dns-lookups/), [multiple SPF records](https://threebotsonebox.github.io/mailauthlab/spf-multiple-records/), [adding a sender](https://threebotsonebox.github.io/mailauthlab/spf-add-sender/).
 
-Outlook guide: [550 5.7.515 for third-party senders](https://threebotsonebox.github.io/mailauthlab/outlook-550-5-7-515/).
+Outlook guides: [Outlook.com and Hotmail rejections](https://threebotsonebox.github.io/mailauthlab/outlook-hotmail-rejections/), [550 5.7.515 for third-party senders](https://threebotsonebox.github.io/mailauthlab/outlook-550-5-7-515/).
 
 ## Licence and AI authorship
 
