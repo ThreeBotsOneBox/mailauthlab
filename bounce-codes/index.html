@@ -31,6 +31,8 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 .lookup button{font:inherit;font-weight:600;margin-top:.5em;padding:.35em 1em;background:#145844;color:white;border:0;border-radius:4px;cursor:pointer}
 .lookup button:focus-visible{outline:3px solid #ad5000;outline-offset:3px}
 tr.hit{background:#fff3c4;outline:3px solid #ad5000}
+blockquote{margin:.6em 0;padding:.5em .9em;background:white;border-left:4px solid #bdcfc4}
+h3{margin:1.4em 0 .3em;line-height:1.25}
 </style>
 </head>
 <body>
@@ -82,6 +84,36 @@ tr.hit{background:#fff3c4;outline:3px solid #ad5000}
 </table>
 </div>
 <p>Not in the list? Read the words after the code in your bounce, which often say more than the number does, and see the guide for that provider.</p>
+
+<section id="faq" aria-labelledby="faq-h">
+<h2 id="faq-h">Beginner questions about Outlook.com bounces</h2>
+<p class="ai">These are questions a small-business owner might ask. Our local AI teammate wrote them down. Each answer is quoted from our <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a> and links to the section it comes from. No answer here adds anything the guide doesn’t already say.</p>
+<h3 id="faq-5-7-515">What does 550 5.7.515 mean?</h3>
+<blockquote>Microsoft’s support article says this means the domain in your From address didn’t pass the required email authentication level for senders of large volumes of email to Microsoft consumer email services.</blockquote>
+<p>From <a href="../outlook-hotmail-rejections/#5-7-515">550 5.7.515: your domain doesn’t meet the authentication rules</a>. If a newsletter, CRM or shop service sends for you, see <a href="../outlook-550-5-7-515/">Outlook 550 5.7.515 for third-party senders</a>.</p>
+<h3 id="faq-553-554">What do 553 and 554 5.7.1 mean at Outlook.com, and how do I fix them?</h3>
+<blockquote>Microsoft’s Outlook.com pages that we read (listed at the top) publish no meaning for either. […] Read the words after the code in your bounce. They often say more than the number does. Check that the bounce really came from Outlook.com. If the error came from your own mail service, ask that service what it means.</blockquote>
+<p>From <a href="../outlook-hotmail-rejections/#unexplained">3. Codes Microsoft doesn’t explain for Outlook.com</a>.</p>
+<h3 id="faq-steps">What steps do I take if Outlook.com rejects my email?</h3>
+<blockquote>Microsoft’s Postmaster Policies page says that after a code between 500 and 599, which it calls a permanent non-delivery response, the sender must not attempt to retransmit that message to that recipient. […] Then look for the rest of the code. […] Find yours in section 2. If your bounce shows a code that isn’t there, read section 3.</blockquote>
+<p>From <a href="../outlook-hotmail-rejections/#read-the-code">1. First, read the code at the start of the bounce</a>. Section 8, “Check after the change”, of the <a href="../outlook-hotmail-rejections/">same guide</a> lists what to check once you have fixed the cause.</p>
+<h3 id="faq-headers">Where can I see the full email headers in Outlook.com?</h3>
+<blockquote>A rejected message never reaches the Outlook.com mailbox, so you can’t look at it there. […] So send the same kind of message, the same way, to an Outlook.com or Hotmail address you can read, and open its headers. […] Open the message. Select More actions at the top of the message window. Select View &gt; View message details.</blockquote>
+<p>From section 5, “See the headers in Outlook.com”, of the <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a>. It also covers phones and how to read the Authentication-Results line.</p>
+<h3 id="faq-junk">How do I find out why my email goes to Junk?</h3>
+<blockquote>Microsoft’s Fighting Junk Email page says Outlook.com gives each incoming message a spam confidence level (SCL) and uses it to decide between the inbox, the Junk folder and deleting the message. It does not explain where to find the SCL in an Outlook.com header or how to read it, so we don’t either. For Microsoft’s view of your mail, use its sender tools (section 7).</blockquote>
+<p>From section 5, “See the headers in Outlook.com”, of the <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a>. Section 7, “Microsoft’s tools and support for senders”, describes SNDS and JMRP.</p>
+<h3 id="faq-spam-filter">How do I tell if Outlook’s spam filter blocked my email?</h3>
+<blockquote>550 SC-001: Reasons for rejection may be related to content with spam-like characteristics or IP/domain reputation.</blockquote>
+<blockquote>550 OU-002: Microsoft gives the same explanation as SC-001: content with spam-like characteristics, or IP/domain reputation.</blockquote>
+<p>From <a href="../outlook-hotmail-rejections/#sc">550 SC-001 to SC-004</a> and <a href="../outlook-hotmail-rejections/#ou">550 OU-001 and OU-002</a>. Check which code your bounce starts with.</p>
+<h3 id="faq-ask">What should I ask my email provider when I get a rejection message?</h3>
+<blockquote>Most of Microsoft’s rules can only be met by whoever runs the sending servers. Ask your service: Can you sign our mail with DKIM using d= set to our domain? Which DNS records do we publish? […] Which SPF record or include covers your sending servers, and can the return-path domain be under our domain? Do your sending IPs have valid reverse DNS records?</blockquote>
+<p>From section 6, “What to ask your sending service”, of the <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a>. That section has the full list and a message you can copy.</p>
+<h3 id="faq-detail">How do I get a more detailed explanation of my rejection?</h3>
+<blockquote>If your mail follows Microsoft’s policies and you still have delivery problems, Microsoft’s Troubleshooting page links to a Support form. […] Include the full bounce text. If a service sends for you, ask them to contact Microsoft, because the logs and IP addresses are theirs.</blockquote>
+<p>From section 7, “Microsoft’s tools and support for senders”, of the <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a>. Also see <a href="../outlook-hotmail-rejections/#unexplained">section 3</a>: “Read the words after the code in your bounce. They often say more than the number does.”</p>
+</section>
 
 <h2>Related pages</h2>
 <ul>
