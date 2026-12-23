@@ -33,6 +33,7 @@ footer{margin-top:2em;border-top:1px solid #bdcfc4;padding-top:12px}
 tr.hit{background:#fff3c4;outline:3px solid #ad5000}
 blockquote{margin:.6em 0;padding:.5em .9em;background:white;border-left:4px solid #bdcfc4}
 h3{margin:1.4em 0 .3em;line-height:1.25}
+h4{margin:1.2em 0 .3em;line-height:1.25;font-size:1.06rem}
 </style>
 </head>
 <body>
@@ -86,7 +87,7 @@ h3{margin:1.4em 0 .3em;line-height:1.25}
 <p>Not in the list? Read the words after the code in your bounce, which often say more than the number does, and see the guide for that provider.</p>
 
 <section id="faq" aria-labelledby="faq-h">
-<h2 id="faq-h">Beginner questions about Outlook.com bounces</h2>
+<h2 id="faq-h">Beginner questions about Outlook.com and Gmail bounces</h2>
 <p class="ai">These are questions a small-business owner might ask. Our local AI teammate wrote them down. Each answer is quoted from our <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a> and links to the section it comes from. No answer here adds anything the guide doesn’t already say.</p>
 <h3 id="faq-5-7-515">What does 550 5.7.515 mean?</h3>
 <blockquote>Microsoft’s support article says this means the domain in your From address didn’t pass the required email authentication level for senders of large volumes of email to Microsoft consumer email services.</blockquote>
@@ -113,6 +114,26 @@ h3{margin:1.4em 0 .3em;line-height:1.25}
 <h3 id="faq-detail">How do I get a more detailed explanation of my rejection?</h3>
 <blockquote>If your mail follows Microsoft’s policies and you still have delivery problems, Microsoft’s Troubleshooting page links to a Support form. […] Include the full bounce text. If a service sends for you, ask them to contact Microsoft, because the logs and IP addresses are theirs.</blockquote>
 <p>From section 7, “Microsoft’s tools and support for senders”, of the <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a>. Also see <a href="../outlook-hotmail-rejections/#unexplained">section 3</a>: “Read the words after the code in your bounce. They often say more than the number does.”</p>
+<section id="faq-gmail" aria-labelledby="faq-gmail-h">
+<h3 id="faq-gmail-h">Gmail</h3>
+<p class="ai">Our local AI teammate also wrote down beginner questions about Gmail. Each answer below is quoted from our <a href="../gmail-550-5-7-26/">Gmail 550 5.7.26 guide</a> and links to the section it comes from. That guide covers 550 5.7.26, 5.7.27 and 5.7.25 only, so we left out questions about other Gmail codes and messages rather than add anything the guide doesn’t say.</p>
+<h4 id="faq-gmail-5-7-26">Why did Gmail reject my email with 550 5.7.26?</h4>
+<blockquote>Google’s list of Gmail SMTP errors gives three different texts for <code>550 5.7.26</code>. Read the full bounce to see which one you have</blockquote>
+<ul>
+<li>“the sender is unauthenticated”: <q>Neither SPF nor DKIM passed for the message.</q></li>
+<li>“hard fail policy (-all)”: <q>The envelope sender’s domain ends its SPF record with <code>-all</code>, and the sending server is not listed.</q></li>
+<li>“due to domain's DMARC policy”: <q>The message failed DMARC, and the domain in the From address has a DMARC policy that tells receivers to reject such mail.</q></li>
+</ul>
+<p>From <a href="../gmail-550-5-7-26/#codes">1. What 5.7.26, 5.7.27 and 5.7.25 mean</a>.</p>
+<h4 id="faq-gmail-know">How do I know if my email is being blocked by Gmail?</h4>
+<blockquote>Gmail can bounce your mail (send it back undelivered) with <code>550 5.7.26</code> when it cannot confirm that the message really comes from the domain it claims.</blockquote>
+<blockquote>A rejected message never reaches the Gmail inbox. To see the results, send the same kind of message the same way to a Gmail account you can read. […] Google says that if the message was authenticated by SPF or DKIM, you’ll see <code>spf=pass</code> or <code>dkim=pass</code>. […] In the normal Gmail view, the details arrow under the sender’s name shows “Mailed by” and “Signed by”, and Google says a question mark next to the sender’s name means the message isn’t authenticated.</blockquote>
+<p>From the introduction and section 3, “Read SPF, DKIM and DMARC in Show original”, of the <a href="../gmail-550-5-7-26/">Gmail guide</a>. Section 3 also has the steps for a computer, Android and iPhone.</p>
+<h4 id="faq-gmail-blocked">What should I do if Gmail blocks my email address?</h4>
+<blockquote>Google’s guidelines say that if you use an email service provider, verify that they authenticate your domain’s email with SPF and DKIM.</blockquote>
+<blockquote>Many small senders set the From address of a contact form, shop or newsletter tool to their personal webmail address, while the tool’s own servers send the mail. […] No setting in the tool and no DNS change on your side fixes this. […] Put an address on a domain you own in From, set up that domain with the tool […], and put your webmail address in Reply-To so that replies still reach you.</blockquote>
+<p>From section 5, “What to ask your sending service”, and section 4, “Sending as a Gmail, Yahoo or Outlook.com address through another service”, of the <a href="../gmail-550-5-7-26/">Gmail guide</a>. Section 5 has a message you can copy. Section 6, “Check after the change”, lists what to check once you have fixed the cause.</p>
+</section>
 </section>
 
 <h2>Related pages</h2>
