@@ -87,7 +87,7 @@ h4{margin:1.2em 0 .3em;line-height:1.25;font-size:1.06rem}
 <p>Not in the list? Read the words after the code in your bounce, which often say more than the number does, and see the guide for that provider.</p>
 
 <section id="faq" aria-labelledby="faq-h">
-<h2 id="faq-h">Beginner questions about Outlook.com and Gmail bounces</h2>
+<h2 id="faq-h">Beginner questions about Outlook.com, Gmail and Yahoo/AOL bounces</h2>
 <p class="ai">These are questions a small-business owner might ask. Our local AI teammate wrote them down. Each answer is quoted from our <a href="../outlook-hotmail-rejections/">Outlook.com and Hotmail guide</a> and links to the section it comes from. No answer here adds anything the guide doesn’t already say.</p>
 <h3 id="faq-5-7-515">What does 550 5.7.515 mean?</h3>
 <blockquote>Microsoft’s support article says this means the domain in your From address didn’t pass the required email authentication level for senders of large volumes of email to Microsoft consumer email services.</blockquote>
@@ -133,6 +133,37 @@ h4{margin:1.2em 0 .3em;line-height:1.25;font-size:1.06rem}
 <blockquote>Google’s guidelines say that if you use an email service provider, verify that they authenticate your domain’s email with SPF and DKIM.</blockquote>
 <blockquote>Many small senders set the From address of a contact form, shop or newsletter tool to their personal webmail address, while the tool’s own servers send the mail. […] No setting in the tool and no DNS change on your side fixes this. […] Put an address on a domain you own in From, set up that domain with the tool […], and put your webmail address in Reply-To so that replies still reach you.</blockquote>
 <p>From section 5, “What to ask your sending service”, and section 4, “Sending as a Gmail, Yahoo or Outlook.com address through another service”, of the <a href="../gmail-550-5-7-26/">Gmail guide</a>. Section 5 has a message you can copy. Section 6, “Check after the change”, lists what to check once you have fixed the cause.</p>
+</section>
+<section id="faq-yahoo" aria-labelledby="faq-yahoo-h">
+<h3 id="faq-yahoo-h">Yahoo and AOL</h3>
+<p class="ai">Our local AI teammate also wrote down beginner questions about Yahoo and AOL. Each answer below is quoted from our <a href="../yahoo-aol-rejections/">Yahoo and AOL rejections guide</a> and links to the section it comes from. That guide doesn’t say why Yahoo might reject mail that other providers accept, so we left out “Why is only Yahoo rejecting my emails?” rather than add anything the guide doesn’t say.</p>
+<h4 id="faq-yahoo-553-554">What does a 553 or 554 email rejection mean?</h4>
+<blockquote>A 553 or 554 SMTP error indicates an email could not be delivered due to a permanent problem.</blockquote>
+<blockquote>Yahoo says you should not retry sending an email that comes back with a 5xx error, and that list managers should have a policy for removing addresses that generate 5xx bounces. Yahoo also says that if you consistently receive 5xx errors, they can be a symptom of a more widespread, general problem.</blockquote>
+<p>From <a href="../yahoo-aol-rejections/#codes">1. First, read the number at the start of the bounce</a>.</p>
+<h4 id="faq-yahoo-why">Why did Yahoo reject my email?</h4>
+<blockquote>Its FAQ says that if you don’t meet them, your mail may be sent to the spam folder or rejected, and that a rejection comes with a specific error code.</blockquote>
+<blockquote>Yahoo lists these groups of errors. It does not publish the exact wording of each bounce, so look for the matching idea in yours</blockquote>
+<ul>
+<li>Authentication failures: <q>Yahoo says your email failed one or more authentication checks, that all senders need SPF or DKIM, and that bulk senders need SPF and DKIM and a DMARC policy.</q></li>
+<li>Excessive user complaints: <q>Too many Yahoo users are reporting your mail as spam.</q></li>
+<li>Recipient does not exist: <q>The Yahoo address is wrong or closed.</q></li>
+<li>Unresolvable From domain: <q>Yahoo says the domain in the MAIL FROM or the From header does not appear to be valid.</q></li>
+</ul>
+<p>From section 2, “Yahoo’s requirements” (the first quote is about those requirements), and <a href="../yahoo-aol-rejections/#groups">The groups Yahoo describes</a>, which lists every group.</p>
+<h4 id="faq-yahoo-deferred">What does ‘temporarily deferred’ mean?</h4>
+<blockquote>A 421 or 451 SMTP error indicates a temporary problem blocking the delivery of your message.</blockquote>
+<blockquote>Yahoo calls these “Message temporarily deferred (eg: TS* Errors)” and says your mail server may automatically retry later. Yahoo’s possible reasons: emails from your mail server are generating substantial complaints from Yahoo users; the message contained objectionable content or showed characteristics of spam; the IP or its subnet has a poor reputation; or Yahoo is seeing unusual traffic patterns from your mail servers. Yahoo does not explain individual TS tags.</blockquote>
+<p>From <a href="../yahoo-aol-rejections/#codes">section 1</a> and <a href="../yahoo-aol-rejections/#ts">Temporarily deferred, “TS” errors</a>. Section 6, “When to contact Yahoo”, says when to ask Yahoo for help.</p>
+<h4 id="faq-yahoo-fix">How do I fix Yahoo email rejections?</h4>
+<blockquote>Most of Yahoo’s rules can only be met by whoever runs the sending servers. Ask your service</blockquote>
+<ul>
+<li><q>Can you sign our mail with DKIM using <code>d=</code> set to our domain, with a key of at least 1024 bits? Which DNS records do we publish?</q></li>
+<li><q>Which SPF record covers your sending servers, and can the bounce (Return-Path) domain be under our domain?</q></li>
+<li><q>Do your sending IPs have valid forward and reverse DNS (PTR) records?</q></li>
+</ul>
+<blockquote>Send a test through the service to a Yahoo or AOL address you can read. In View Raw Message, look for <code>dkim=pass</code> with your domain and <code>dmarc=pass</code>. […] For a 553 or 554, remove addresses that bounced as “does not exist”. For other permanent errors, fix the cause before you send to those addresses again.</blockquote>
+<p>From section 5, “What to ask your sending service”, and section 7, “Check after the change”, of the <a href="../yahoo-aol-rejections/">Yahoo and AOL guide</a>. Section 5 has the full list of questions and a message you can copy.</p>
 </section>
 </section>
 
